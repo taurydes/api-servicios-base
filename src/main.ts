@@ -4,9 +4,13 @@ import { AppModule } from './app.module';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { HttpResponseInterceptor } from './common/interceptors/HttpResponseInterceptor';
 import { HttpExceptionFilter } from './common/exceptions/HttpExceptionFilter';
+import { json, urlencoded } from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  // Aumentar el límite de tamaño del body a 10MB
+  app.use(json({ limit: '100mb' }));
+  app.use(urlencoded({ limit: '100mb', extended: true }));
 
   const config = new DocumentBuilder()
     .setTitle('Api-servicios')

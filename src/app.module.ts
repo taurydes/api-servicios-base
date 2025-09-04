@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { EmailModule } from './email/email.module';
+import { HealthModule } from './health/health.module';
 import * as dotenv from 'dotenv';
 
 dotenv.config();
@@ -18,6 +19,7 @@ dotenv.config();
       synchronize: true,
     }),
     EmailModule,
+    HealthModule,
   ],
 })
 export class AppModule {}
