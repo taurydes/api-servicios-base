@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { EmailModule } from './email/email.module';
 import * as dotenv from 'dotenv';
 
 dotenv.config();
@@ -16,6 +17,7 @@ dotenv.config();
       autoLoadEntities: true,
       synchronize: true,
     }),
+    EmailModule,
   ],
 })
 export class AppModule {}

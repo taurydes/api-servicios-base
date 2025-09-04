@@ -1,7 +1,9 @@
 import { NestFactory } from '@nestjs/core';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
-import { Logger } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
+import { HttpResponseInterceptor } from './common/interceptors/HttpResponseInterceptor';
+import { HttpExceptionFilter } from './common/exceptions/HttpExceptionFilter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -17,7 +19,22 @@ async function bootstrap() {
     jsonDocumentUrl: 'swagger/json',
   });
 
+  // Habilitar validaciones con class-validator
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true, // Habilita la transformación automática
+      whitelist: true,
+    }),
+  );
 
+  // Habilitar transformación de objetos
+  app.enableCors();
+
+  // Interceptor global para respuestas
+  app.useGlobalInterceptors(new HttpResponseInterceptor());
+
+  // Manejo de excepciones global
+  app.useGlobalFilters(new HttpExceptionFilter());
 
   await app.listen(process.env.PORT ?? 3000);
   Logger.log(`Listening at http://localhost:${process.env.PORT ?? 3000}/api`);
