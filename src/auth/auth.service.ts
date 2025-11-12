@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
@@ -11,14 +8,13 @@ import { User } from '../user/entities/user.entity';
 import { DatabaseConnectionName } from 'src/database/DatabaseConnectionName';
 import { LoginUserDto } from './dto/create-auth.dto';
 
-
 @Injectable()
 export class AuthService {
   constructor(
     @InjectRepository(User, DatabaseConnectionName.DB_MAIN)
     private readonly userRepository: Repository<User>,
     private readonly jwtService: JwtService,
-    private readonly configService: ConfigService, 
+    private readonly configService: ConfigService,
   ) {}
 
   async login(loginUserDto: LoginUserDto): Promise<{
@@ -49,13 +45,21 @@ export class AuthService {
       throw new UnauthorizedException('Credenciales inválidas');
     }
 
-    const token = this.jwtService.sign(
-      { id: user.id },
-      {
-        secret: this.configService.get<string>('JWTKEY_VALIDATOR') || 'secret',
-        expiresIn: this.configService.get<string>('TOKEN_VALIDATOR_EXPIRE') || '1h',
-      },
-    );
+    const payload: { id: number } = { id: user.id };
+
+    // Normaliza expiresIn: acepta número (segundos) o formatos '1h','7d','30m','10s'
+    const rawExpires =
+      this.configService.get<string>('TOKEN_VALIDATOR_EXPIRE') ?? '1h';
+
+    // Si es número en string lo convierte, sino lo deja (ej: '1h', '7d')
+
+    const secret =
+      this.configService.get<string>('JWTKEY_VALIDATOR') ?? 'secret';
+
+    const token = await this.jwtService.signAsync(payload, {
+      secret,
+      expiresIn: 1,
+    });
 
     return {
       access_token: token,

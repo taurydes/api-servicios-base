@@ -9,15 +9,14 @@ import { DatabaseConnectionName } from 'src/database/DatabaseConnectionName';
 import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
 
-
 dotenv.config();
 @Module({
   imports: [
-    TypeOrmModule.forFeature([User],DatabaseConnectionName.DB_MAIN),
+    TypeOrmModule.forFeature([User], DatabaseConnectionName.DB_MAIN),
     PassportModule,
     JwtModule.register({
       secret: process.env.JWT_SECRET || 'secret',
-      signOptions: { expiresIn: process.env.JWT_EXPIRES_IN || '1h' },
+      signOptions: { expiresIn: 1 },
     }),
   ],
   controllers: [AuthController],
