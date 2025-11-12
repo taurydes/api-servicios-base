@@ -3,6 +3,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { EmailModule } from './email/email.module';
 import { HealthModule } from './health/health.module';
 import * as dotenv from 'dotenv';
+import { QueuesModule } from './queues/queues.module';
+import { BullBoardModule } from './queues/bull-board/bull-board.module';
 
 dotenv.config();
 
@@ -20,6 +22,8 @@ dotenv.config();
     }),
     EmailModule,
     HealthModule,
+    QueuesModule,
+    BullBoardModule
   ],
 })
 export class AppModule {}
